@@ -9,8 +9,10 @@ services:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.8-flash
       - key: GEMINI_MAX_RETRIES
-        value: "1"
+        value: "0"
       - key: GEMINI_REQUEST_TIMEOUT
         value: "45"
       - key: GEMINI_CALL_LIMIT_PER_MINUTE

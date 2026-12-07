@@ -1,7 +1,11 @@
 
 from langchain_core.prompts import ChatPromptTemplate
 
-from backend.app.ai_config import create_gemini_model
+from backend.app.ai_config import (
+    GEMINI_FALLBACK_MODEL,
+    GEMINI_MODEL,
+    create_gemini_model,
+)
 from backend.app.models.code import CodeAnalysisResponse
 
 
@@ -47,3 +51,15 @@ structured_model = model.with_structured_output(
 
 
 code_analysis_chain = prompt | structured_model
+
+if GEMINI_FALLBACK_MODEL and GEMINI_FALLBACK_MODEL != GEMINI_MODEL:
+    fallback_model = create_gemini_model(
+        temperature=0.1,
+        max_tokens=1200,
+        model_name=GEMINI_FALLBACK_MODEL,
+    )
+    code_analysis_fallback_chain = prompt | fallback_model.with_structured_output(
+        CodeAnalysisResponse
+    )
+else:
+    code_analysis_fallback_chain = None

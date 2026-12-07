@@ -14,9 +14,12 @@ from langchain_google_genai.chat_models import (
     ServerError,
 )
 
-from backend.app.ai_config import GEMINI_MODEL
+from backend.app.ai_config import GEMINI_FALLBACK_MODEL, GEMINI_MODEL
 from backend.app.models.code import CodeRequest
-from backend.app.chains.code_analysis_chain import code_analysis_chain
+from backend.app.chains.code_analysis_chain import (
+    code_analysis_chain,
+    code_analysis_fallback_chain,
+)
 from backend.app.utils.exceptions import AIServiceError, AIResponseError
 
 
@@ -26,16 +29,25 @@ logger = logging.getLogger(__name__)
 def analyze_code(request: CodeRequest):
     try:
         started_at = time.perf_counter()
-        result = code_analysis_chain.invoke(
-            {
-                "language": request.language,
-                "code": request.code,
-            }
-        )
+        inputs = {"language": request.language, "code": request.code}
+        model_used = GEMINI_MODEL
+        try:
+            result = code_analysis_chain.invoke(inputs)
+        except (ServerError, GoogleRateLimitError):
+            if code_analysis_fallback_chain is None:
+                raise
+            logger.warning(
+                "Primary Gemini model %s was temporarily unavailable; trying fallback %s",
+                GEMINI_MODEL,
+                GEMINI_FALLBACK_MODEL,
+                exc_info=True,
+            )
+            result = code_analysis_fallback_chain.invoke(inputs)
+            model_used = GEMINI_FALLBACK_MODEL
         logger.info(
             "Gemini code analysis completed in %.2f seconds (model=%s)",
             time.perf_counter() - started_at,
-            GEMINI_MODEL,
+            model_used,
         )
         return result
 

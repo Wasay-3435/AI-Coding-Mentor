@@ -69,18 +69,19 @@ Open the Vite URL shown in the terminal (normally `http://localhost:5173`). Vite
 
 ## Gemini response time
 
-The app defaults to `gemini-3.5-flash-lite`, a fast, cost-efficient option. It shortens the code-analysis prompt, bounds generated response sizes, records model-call duration in backend logs, and makes one bounded retry for transient provider errors. The browser shows an elapsed timer while analysis is running.
+The app defaults to `gemini-3.5-flash-lite`, a fast, cost-efficient option. If Gemini returns a temporary overload or rate-limit error, code analysis tries `gemini-3.8-flash` once as a fallback. It avoids stacking retries before the fallback, bounds generated response sizes, records model-call duration in backend logs, and shows an elapsed timer in the browser.
 
 Model and request settings are in `.env`:
 
 ```env
 GEMINI_MODEL=gemini-3.5-flash-lite
-GEMINI_MAX_RETRIES=1
+GEMINI_FALLBACK_MODEL=gemini-3.8-flash
+GEMINI_MAX_RETRIES=0
 GEMINI_REQUEST_TIMEOUT=45
 GEMINI_CALL_LIMIT_PER_MINUTE=10
 ```
 
-Set `GEMINI_MAX_RETRIES=0` to disable retries, or increase it if you prefer additional attempts. The configuration converts this retry count to Google's total-attempt setting; passing zero directly would select the SDK default instead of disabling retries. Model speed and free-tier capacity vary, so bounded retries cannot guarantee a fixed response time. Google describes Flash-Lite as a low-latency, cost-efficient model; free access still has model and usage limits. [Model list](https://ai.google.dev/gemini-api/docs/models), [Gemini API pricing and free-tier details](https://ai.google.dev/gemini-api/docs/pricing).
+Set `GEMINI_MAX_RETRIES` to a number above zero if you want retries on each model. The configuration converts this value to Google's total-attempt setting; passing zero directly would select the SDK default rather than disabling retries. Both configured models are listed with free-tier access, but model availability and free-tier capacity vary. A fallback can improve resilience but cannot guarantee a response during a broader Google outage. [Model list](https://ai.google.dev/gemini-api/docs/models), [Gemini API pricing and free-tier details](https://ai.google.dev/gemini-api/docs/pricing).
 
 ## Deploy on Render
 

@@ -29,9 +29,11 @@ async function request(endpoint, options = {}) {
       data.error ||
       `Request failed with status ${response.status}.`;
 
-    throw new Error(
+    const error = new Error(
       typeof message === "string" ? message : JSON.stringify(message)
     );
+    error.status = response.status;
+    throw error;
   }
 
   return data;

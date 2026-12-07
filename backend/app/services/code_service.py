@@ -33,7 +33,7 @@ def analyze_code(request: CodeRequest):
         model_used = GEMINI_MODEL
         try:
             result = code_analysis_chain.invoke(inputs)
-        except (ServerError, GoogleRateLimitError):
+        except (GoogleAPIError, GoogleRateLimitError):
             if code_analysis_fallback_chain is None:
                 raise
             logger.warning(

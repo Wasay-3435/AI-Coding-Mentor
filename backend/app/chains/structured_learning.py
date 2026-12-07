@@ -1,11 +1,7 @@
-from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI
 
+from backend.app.ai_config import create_gemini_model
 from backend.app.models.code import CodeAnalysisResponse
-
-
-load_dotenv()
 
 
 prompt = ChatPromptTemplate.from_messages([
@@ -29,9 +25,7 @@ prompt = ChatPromptTemplate.from_messages([
 ])
 
 
-model = ChatGoogleGenerativeAI(
-    model="gemini-3.8-flash",
-)
+model = create_gemini_model(temperature=0.1, max_tokens=1200)
 
 
 structured_model = model.with_structured_output(CodeAnalysisResponse)
@@ -40,11 +34,13 @@ structured_model = model.with_structured_output(CodeAnalysisResponse)
 chain = prompt | structured_model
 
 
-result = chain.invoke({
-    "language": "python",
-    "code": "print(x)",
-})
+if __name__ == "__main__":
+    result = chain.invoke(
+        {
+            "language": "python",
+            "code": "print(x)",
+        }
+    )
 
-
-print(result)
-print(type(result))
+    print(result)
+    print(type(result))

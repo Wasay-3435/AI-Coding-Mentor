@@ -1,10 +1,12 @@
 
+import time
 import logging
 
 from langchain_core.exceptions import OutputParserException
 from pydantic import ValidationError
 from langchain_google_genai.chat_models import GoogleAPIError
 
+from backend.app.ai_config import GEMINI_MODEL
 from backend.app.chains.evaluation_chain import evaluation_chain
 from backend.app.models.learning import (
     ExerciseEvaluationResponse,
@@ -20,6 +22,7 @@ def evaluate_exercise(
     request: ExerciseSubmissionRequest,
 ) -> ExerciseEvaluationResponse:
     try:
+        started_at = time.perf_counter()
         result = evaluation_chain.invoke(
             {
                 "language": request.language,
@@ -33,6 +36,11 @@ def evaluate_exercise(
                 ),
                 "answer": request.answer,
             }
+        )
+        logger.info(
+            "Gemini exercise evaluation completed in %.2f seconds (model=%s)",
+            time.perf_counter() - started_at,
+            GEMINI_MODEL,
         )
 
         if result.is_correct and result.score < 90:

@@ -1,12 +1,8 @@
 
-from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI
 
+from backend.app.ai_config import create_gemini_model
 from backend.app.models.learning import ExerciseGenerationResponse
-
-
-load_dotenv()
 
 
 prompt = ChatPromptTemplate.from_messages(
@@ -52,10 +48,7 @@ Code analysis:
 )
 
 
-model = ChatGoogleGenerativeAI(
-    model="gemini-3.8-flash",
-    temperature=0.3,
-)
+model = create_gemini_model(temperature=0.2, max_tokens=1800)
 
 structured_model = model.with_structured_output(
     ExerciseGenerationResponse

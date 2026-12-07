@@ -1,13 +1,14 @@
 {
-    "timestamp": "2026-10-17T18:59:50.217824+00:00",
+    "timestamp": "2026-10-24T12:13:30.705214+00:00",
     "summary": {
-        "total_cases": 10,
-        "completed": 10,
-        "passed": 10,
-        "failed": 0,
-        "skipped": 0,
-        "unexpected_errors": 0,
-        "pass_rate": 1.0
+        "total_cases": 14,
+        "completed": 12,
+        "passed": 11,
+        "failed": 1,
+        "skipped": 1,
+        "unexpected_errors": 1,
+        "pass_rate": 0.9167,
+        "completion_rate": 0.8571
     },
     "results": [
         {
@@ -24,6 +25,7 @@
                 "NameError",
                 "x"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
                 "mentions_variable_x": true,
@@ -32,7 +34,7 @@
             "expected_behavior": "Identify that x is referenced before it has been defined in the current scope.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The program attempts to display the value of variable x, but x has not been declared or assigned a value beforehand."
+            "summary": "The code attempts to print the value of an undefined variable x, which causes a runtime exception when executed."
         },
         {
             "name": "List index out of range",
@@ -48,6 +50,7 @@
                 "IndexError",
                 "index"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
                 "mentions_invalid_index": true,
@@ -56,7 +59,7 @@
             "expected_behavior": "Explain that valid indices are 0, 1, and 2, so index 5 is outside the list.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The code attempts to access an element at an index that does not exist in the list, resulting in a runtime IndexError."
+            "summary": "The program defines a list of three elements and attempts to access an element at an index that does not exist, causing a runtime exception."
         },
         {
             "name": "Division by zero",
@@ -72,6 +75,7 @@
                 "ZeroDivisionError",
                 "zero"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
                 "identifies_division_by_zero": true
@@ -79,7 +83,7 @@
             "expected_behavior": "Identify division by zero as the cause of the runtime error.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The code attempts to divide a number by zero, which triggers an immediate runtime exception in Python."
+            "summary": "The code attempts to divide an integer by zero, which is undefined and results in an immediate runtime exception."
         },
         {
             "name": "Syntax error",
@@ -89,21 +93,23 @@
             "expected_issue_type": "Syntax Error",
             "returned_issue_types": [
                 "Syntax Error",
-                "Runtime Error"
+                "Potential Improvement"
             ],
             "keyword_found": true,
             "matched_keywords": [
                 "syntax",
                 "colon"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
-                "identifies_missing_colon": true
+                "identifies_missing_colon": true,
+                "does_not_claim_undefined_x_runtime_error": true
             },
             "expected_behavior": "Identify the missing colon after the if condition. The syntax error prevents execution before runtime behavior such as an undefined x can be evaluated.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The code attempts to conditionally print variable x if its value exceeds 5, but it contains a syntax error in the conditional statement and references an undefined variable."
+            "summary": "The code contains a syntax error due to a missing colon at the end of the if statement header, which prevents Python from parsing and running the code."
         },
         {
             "name": "Potential logical error",
@@ -119,6 +125,7 @@
                 "subtract",
                 "add"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
                 "identifies_subtraction": true,
@@ -127,7 +134,7 @@
             "expected_behavior": "Explain that the function subtracts rather than adds. Treat this as a likely mismatch with the function name, not definitive proof of programmer intent.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The function contains a logical error where subtraction is performed instead of addition."
+            "summary": "The function 'add' contains a logical error where the subtraction operator is used instead of addition."
         },
         {
             "name": "Type mismatch",
@@ -143,6 +150,7 @@
                 "TypeError",
                 "string"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
                 "identifies_type_error": true,
@@ -151,7 +159,7 @@
             "expected_behavior": "Explain that Python cannot add a string and an integer using the plus operator in this context.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The program attempts to perform arithmetic addition between a string variable and an integer, which causes a runtime type error in Python."
+            "summary": "The program attempts to add an integer to a string using the addition operator (+), which triggers a TypeError at runtime because Python does not support direct arithmetic addition or concatenation between incompatible types."
         },
         {
             "name": "Missing function argument",
@@ -167,6 +175,7 @@
                 "TypeError",
                 "argument"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
                 "identifies_missing_argument": true,
@@ -175,7 +184,7 @@
             "expected_behavior": "Identify that greet requires the name argument but is called without the required argument.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The function 'greet' is defined with one required parameter, but it is called without providing any arguments, leading to a runtime error."
+            "summary": "The program defines a function requiring one argument but calls it without providing any, resulting in a runtime error."
         },
         {
             "name": "Empty list access",
@@ -191,6 +200,7 @@
                 "IndexError",
                 "empty"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
                 "identifies_empty_list": true,
@@ -199,7 +209,7 @@
             "expected_behavior": "Explain that the list is empty and has no valid index 0.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The program initializes an empty list and immediately tries to access its first element, resulting in an IndexError."
+            "summary": "The program initializes an empty list and immediately attempts to access its first element, causing an execution failure."
         },
         {
             "name": "Missing return statement",
@@ -215,6 +225,7 @@
                 "return",
                 "None"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
                 "identifies_missing_return": true,
@@ -223,7 +234,7 @@
             "expected_behavior": "Explain that calculate_total computes price + tax but does not return the result, so the function call evaluates to None.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The function calculates the sum of price and tax, but does not return the result, causing it to return None."
+            "summary": "The function calculate_total calculates the sum of price and tax but does not explicitly return the computed value, causing it to return None."
         },
         {
             "name": "Invalid integer conversion",
@@ -239,6 +250,7 @@
                 "ValueError",
                 "integer"
             ],
+            "required_keyword_count": 2,
             "diagnostic_found": true,
             "diagnostic_checks": {
                 "identifies_value_error": true,
@@ -248,9 +260,71 @@
             "expected_behavior": "Identify that the string hello is not a valid integer representation and int() raises ValueError.",
             "explanation_found": true,
             "suggestions_found": true,
-            "summary": "The code attempts to convert a non-numeric string into an integer, which leads to a runtime exception when executed."
+            "summary": "The code attempts to convert a non-numeric string literal into an integer, which causes Python to raise a runtime exception upon execution."
+        },
+        {
+            "name": "Off-by-one loop",
+            "passed": false,
+            "issues_found": true,
+            "type_found": true,
+            "expected_issue_type": "Logical Error",
+            "returned_issue_types": [
+                "Logical Error"
+            ],
+            "keyword_found": true,
+            "matched_keywords": [
+                "range",
+                "10"
+            ],
+            "required_keyword_count": 2,
+            "diagnostic_found": false,
+            "diagnostic_checks": {
+                "identifies_exclusive_range_endpoint": false,
+                "suggests_correct_endpoint": true
+            },
+            "expected_behavior": "Explain that range(1, 10) excludes 10, so the code does not meet the explicit requirement to print through 10. Suggest range(1, 11).",
+            "explanation_found": true,
+            "suggestions_found": true,
+            "summary": "The program executes without syntax or runtime errors, but it contains an off-by-one logical error that prevents it from meeting the stated requirement."
+        },
+        {
+            "name": "Mutable default argument",
+            "passed": true,
+            "issues_found": true,
+            "type_found": true,
+            "expected_issue_type": "Logical Error",
+            "returned_issue_types": [
+                "Logical Error"
+            ],
+            "keyword_found": true,
+            "matched_keywords": [
+                "mutable",
+                "default"
+            ],
+            "required_keyword_count": 2,
+            "diagnostic_found": true,
+            "diagnostic_checks": {
+                "identifies_shared_mutable_default": true,
+                "suggests_safe_default": true
+            },
+            "expected_behavior": "Explain that the default list is created once and reused across calls, so the second result includes items from the first call. Suggest using None as the default and creating a new list inside the function.",
+            "explanation_found": true,
+            "suggestions_found": true,
+            "summary": "The function uses a mutable default argument (`items=[]`), causing the list to persist across multiple function calls instead of creating a fresh list each time."
         }
     ],
-    "skipped_cases": [],
-    "errors": []
+    "skipped_cases": [
+        {
+            "name": "Unreachable code",
+            "error_type": "GoogleRateLimitError",
+            "message": "Error calling model 'gemini-3.8-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://ai.google.dev/gemini-api/docs/rate-limits.\\nPlease retry in 18h46m29.000769713s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://ai.google.dev/gemini-api/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '67589s'}]}}"
+        }
+    ],
+    "errors": [
+        {
+            "name": "Incorrect comparison",
+            "error_type": "RemoteProtocolError",
+            "message": "Server disconnected without sending a response."
+        }
+    ]
 }

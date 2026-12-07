@@ -1,9 +1,6 @@
-from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI
 
-
-load_dotenv()
+from backend.app.ai_config import create_gemini_model
 
 
 prompt = ChatPromptTemplate.from_messages([
@@ -18,17 +15,12 @@ prompt = ChatPromptTemplate.from_messages([
 ])
 
 
-model = ChatGoogleGenerativeAI(
-    model="gemini-3.8-flash",
-    temperature=0.2,
-)
+model = create_gemini_model(temperature=0.2, max_tokens=700)
 
 
 chain = prompt | model
 
 
-result = chain.invoke({
-    "concept": "Python decorators"
-})
-
-print(result.content)
+if __name__ == "__main__":
+    result = chain.invoke({"concept": "Python decorators"})
+    print(result.content)

@@ -17,10 +17,21 @@ from backend.app.services.session_service import (
     get_session_report,
     record_generated_exercises,
     record_evaluation,
+    validate_session,
 )
 
 
 router = APIRouter()
+
+
+def _validate_session_if_present(session_id: str | None) -> None:
+    if not session_id:
+        return
+
+    try:
+        validate_session(session_id)
+    except SessionNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.post(
@@ -47,6 +58,7 @@ def get_learning_session_report_route(session_id: str):
     response_model=ExerciseGenerationResponse,
 )
 def generate_exercises_route(request: ExerciseGenerationRequest):
+    _validate_session_if_present(request.session_id)
     result = generate_exercises(request)
 
     if request.session_id:
@@ -63,6 +75,7 @@ def generate_exercises_route(request: ExerciseGenerationRequest):
     response_model=ExerciseEvaluationResponse,
 )
 def evaluate_exercise_route(request: ExerciseSubmissionRequest):
+    _validate_session_if_present(request.session_id)
     result = evaluate_exercise(request)
 
     if request.session_id:

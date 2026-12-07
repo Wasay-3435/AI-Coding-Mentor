@@ -76,9 +76,15 @@ function App() {
     return () => window.clearInterval(timer);
   }, [loading]);
 
-  async function ensureSession() {
-    if (sessionId) return sessionId;
+  function isSessionNotFoundError(err) {
+    return (
+      err?.status === 404 &&
+      typeof err.message === "string" &&
+      err.message.startsWith("Learning session '")
+    );
+  }
 
+  async function createFreshSession() {
     const session = await createSession();
     const id = session.session_id ?? session.id;
 
@@ -92,6 +98,30 @@ function App() {
     return id;
   }
 
+  async function ensureSession() {
+    if (sessionId) return sessionId;
+    return createFreshSession();
+  }
+
+  async function withSessionRecovery(action) {
+    const currentSessionId = await ensureSession();
+
+    try {
+      return {
+        sessionId: currentSessionId,
+        result: await action(currentSessionId),
+      };
+    } catch (err) {
+      if (!isSessionNotFoundError(err)) throw err;
+
+      const freshSessionId = await createFreshSession();
+      return {
+        sessionId: freshSessionId,
+        result: await action(freshSessionId),
+      };
+    }
+  }
+
   async function handleLoadProgress() {
     if (!sessionId) {
       setProgress(null);
@@ -103,7 +133,14 @@ function App() {
     setProgressError("");
 
     try {
-      const report = await getSessionReport(sessionId);
+      let report;
+      try {
+        report = await getSessionReport(sessionId);
+      } catch (err) {
+        if (!isSessionNotFoundError(err)) throw err;
+        const freshSessionId = await createFreshSession();
+        report = await getSessionReport(freshSessionId);
+      }
       setProgress(report);
     } catch (err) {
       setProgressError(
@@ -140,13 +177,9 @@ function App() {
     setActiveTab("Analysis");
 
     try {
-      const currentSessionId = await ensureSession();
-
-      const result = await analyzeCode({
-        language,
-        code,
-        sessionId: currentSessionId,
-      });
+      const { sessionId: currentSessionId, result } = await withSessionRecovery(
+        (id) => analyzeCode({ language, code, sessionId: id })
+      );
 
       setAnalysis(result);
       if (activeTab === "Progress") {
@@ -180,15 +213,16 @@ function App() {
     setEvaluationErrors({});
 
     try {
-      const currentSessionId = await ensureSession();
-
-      const result = await generateExercises({
-        language,
-        code,
-        analysis,
-        sessionId: currentSessionId,
-        count: 3,
-      });
+      const { sessionId: currentSessionId, result } = await withSessionRecovery(
+        (id) =>
+          generateExercises({
+            language,
+            code,
+            analysis,
+            sessionId: id,
+            count: 3,
+          })
+      );
 
       if (!Array.isArray(result.exercises)) {
         throw new Error(
@@ -235,14 +269,9 @@ function App() {
     }));
 
     try {
-      const currentSessionId = await ensureSession();
-
-      const result = await evaluateExercise({
-        language,
-        exercise,
-        answer,
-        sessionId: currentSessionId,
-      });
+      const { sessionId: currentSessionId, result } = await withSessionRecovery(
+        (id) => evaluateExercise({ language, exercise, answer, sessionId: id })
+      );
 
       setEvaluationResults((previous) => ({
         ...previous,

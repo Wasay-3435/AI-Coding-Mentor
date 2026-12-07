@@ -50,6 +50,12 @@ def _get_session(session_id: str) -> dict:
     return session
 
 
+def validate_session(session_id: str) -> None:
+    """Fail before expensive model work when a client session has expired."""
+    with _sessions_lock:
+        _get_session(session_id)
+
+
 def record_analysis(
     session_id: str,
     analysis: CodeAnalysisResponse,

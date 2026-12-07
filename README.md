@@ -144,7 +144,6 @@ npm run build
 | Contributor | Focus |
 | --- | --- |
 | Syed Wasia Ali Shah | AI integration, backend development, LangChain pipelines, and API |
-| Eszter Kun | Frontend development |
 | Alexandra | UI/UX design and user flows |
 | Salahuddin | Code review, workflow design, and coordination |
 

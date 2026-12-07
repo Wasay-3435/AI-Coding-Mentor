@@ -8,8 +8,8 @@ from backend.app.models.code import CodeAnalysisResponse
 
 
 class ExerciseGenerationRequest(BaseModel):
-    language: str
-    code: str
+    language: str = Field(max_length=40)
+    code: str = Field(max_length=20_000)
     analysis: CodeAnalysisResponse
     count: int = Field(default=3, ge=1, le=5)
     session_id: str | None = None
@@ -62,8 +62,8 @@ class ExerciseGenerationResponse(BaseModel):
 
 class ExerciseSubmissionRequest(BaseModel):
     exercise: PracticeExercise
-    language: str
-    answer: str
+    language: str = Field(max_length=40)
+    answer: str = Field(max_length=20_000)
     session_id: str | None = None
 
     @field_validator("language", "answer")

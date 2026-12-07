@@ -1,10 +1,12 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  checkBackendHealth,
   createSession,
   analyzeCode,
   generateExercises,
   evaluateExercise,
+  getSessionReport,
 } from "./services/api";
 import "./App.css";
 
@@ -25,9 +27,14 @@ function App() {
   const [activeTab, setActiveTab] = useState("Analysis");
 
   const [sessionId, setSessionId] = useState(null);
+  const [backendStatus, setBackendStatus] = useState("checking");
+  const [progress, setProgress] = useState(null);
+  const [progressLoading, setProgressLoading] = useState(false);
+  const [progressError, setProgressError] = useState("");
 
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [analysisElapsedSeconds, setAnalysisElapsedSeconds] = useState(0);
   const [error, setError] = useState("");
 
   const [exercises, setExercises] = useState([]);
@@ -40,6 +47,35 @@ function App() {
   const [evaluatingExercises, setEvaluatingExercises] = useState({});
   const [evaluationErrors, setEvaluationErrors] = useState({});
 
+  useEffect(() => {
+    let active = true;
+
+    checkBackendHealth()
+      .then(() => {
+        if (active) setBackendStatus("online");
+      })
+      .catch(() => {
+        if (active) setBackendStatus("offline");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loading) {
+      setAnalysisElapsedSeconds(0);
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => {
+      setAnalysisElapsedSeconds((seconds) => seconds + 1);
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [loading]);
+
   async function ensureSession() {
     if (sessionId) return sessionId;
 
@@ -51,7 +87,33 @@ function App() {
     }
 
     setSessionId(id);
+    setProgress(null);
+    setProgressError("");
     return id;
+  }
+
+  async function handleLoadProgress() {
+    if (!sessionId) {
+      setProgress(null);
+      setProgressError("");
+      return;
+    }
+
+    setProgressLoading(true);
+    setProgressError("");
+
+    try {
+      const report = await getSessionReport(sessionId);
+      setProgress(report);
+    } catch (err) {
+      setProgressError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load your learning progress."
+      );
+    } finally {
+      setProgressLoading(false);
+    }
   }
 
   function clearExerciseResults() {
@@ -87,6 +149,10 @@ function App() {
       });
 
       setAnalysis(result);
+      if (activeTab === "Progress") {
+        const report = await getSessionReport(currentSessionId);
+        setProgress(report);
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -131,6 +197,10 @@ function App() {
       }
 
       setExercises(result.exercises);
+      if (activeTab === "Progress") {
+        const report = await getSessionReport(currentSessionId);
+        setProgress(report);
+      }
     } catch (err) {
       setExercisesError(
         err instanceof Error
@@ -178,6 +248,14 @@ function App() {
         ...previous,
         [index]: result,
       }));
+
+      try {
+        const report = await getSessionReport(currentSessionId);
+        setProgress(report);
+      } catch (reportError) {
+        // The evaluation succeeded; the report can be refreshed when Progress opens.
+        console.warn("Could not refresh the learning progress report.", reportError);
+      }
     } catch (err) {
       setEvaluationErrors((previous) => ({
         ...previous,
@@ -224,9 +302,15 @@ function App() {
           </div>
         </a>
 
-        <div className="topbar-center">
-          <span className="status-dot" />
-          <span>Backend connected</span>
+        <div className="topbar-center" role="status" aria-live="polite">
+          <span className={`status-dot status-${backendStatus}`} />
+          <span>
+            {backendStatus === "checking"
+              ? "Connecting to API"
+              : backendStatus === "online"
+                ? "API online"
+                : "API unavailable"}
+          </span>
           <span className="topbar-divider">/</span>
           <span className="muted">
             {sessionId ? "Learning session active" : "New learning session"}
@@ -234,7 +318,21 @@ function App() {
         </div>
 
         <div className="topbar-right">
-          <span className="avatar">S</span>
+          <a
+            className="project-link"
+            href="https://github.com/Wasay-3435/AI-Coding-Mentor"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="View CodeMentor AI on GitHub"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.68-3.75-1.31-3.75-1.31-.5-1.3-1.23-1.65-1.23-1.65-1.01-.7.08-.69.08-.69 1.12.08 1.72 1.15 1.72 1.15.99 1.7 2.6 1.2 3.23.91.1-.72.39-1.2.7-1.48-2.47-.28-5.06-1.23-5.06-5.48 0-1.21.43-2.2 1.15-2.97-.12-.28-.5-1.41.11-2.94 0 0 .94-.3 3.06 1.13a10.64 10.64 0 0 1 5.57 0c2.12-1.43 3.06-1.13 3.06-1.13.61 1.53.23 2.66.11 2.94.72.77 1.15 1.76 1.15 2.97 0 4.26-2.6 5.2-5.08 5.47.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"
+              />
+            </svg>
+            <span>View project</span>
+          </a>
         </div>
       </header>
 
@@ -358,7 +456,12 @@ function App() {
                 <button
                   key={tab}
                   className={`mentor-tab ${activeTab === tab ? "active" : ""}`}
-                  onClick={() => setActiveTab(tab)}
+                  onClick={() => {
+                    setActiveTab(tab);
+                    if (tab === "Progress") {
+                      handleLoadProgress();
+                    }
+                  }}
                 >
                   <span>
                     {tab === "Analysis"
@@ -376,14 +479,16 @@ function App() {
               {activeTab === "Analysis" && (
                 <>
                   {loading && (
-                    <div className="welcome-card">
+                    <div className="welcome-card analysis-loading" role="status" aria-live="polite">
                       <div className="welcome-icon">✦</div>
                       <div>
                         <h3>Reviewing your code...</h3>
                         <p>
-                          The AI mentor is analyzing your code. This may take
-                          a few seconds.
+                          {analysisElapsedSeconds < 20
+                            ? "Gemini is checking syntax, behavior, and likely logic issues."
+                            : "Gemini is still processing. Free-tier capacity can affect response time."}
                         </p>
+                        <span className="analysis-elapsed">{analysisElapsedSeconds}s elapsed</span>
                       </div>
                     </div>
                   )}
@@ -778,20 +883,150 @@ function App() {
               )}
 
               {activeTab === "Progress" && (
-                <div className="empty-state">
-                  <div className="empty-icon">↗</div>
-                  <h3>Your learning journey</h3>
-                  <p>
-                    {sessionId
-                      ? "Your learning session is active. We'll connect the progress report next."
-                      : "Create a learning session by analyzing code to begin tracking progress."}
-                  </p>
-                  <button
-                    className="secondary-button"
-                    onClick={() => setActiveTab("Analysis")}
-                  >
-                    Start learning →
-                  </button>
+                <div className="progress-view">
+                  <div className="progress-heading">
+                    <div>
+                      <div className="section-label">YOUR LEARNING ACTIVITY</div>
+                      <h3>Your learning journey</h3>
+                      <p>Track your practice and identify what to work on next.</p>
+                    </div>
+                    {sessionId && (
+                      <button
+                        type="button"
+                        className="secondary-button progress-refresh"
+                        onClick={handleLoadProgress}
+                        disabled={progressLoading}
+                      >
+                        {progressLoading ? "Refreshing..." : "Refresh report"}
+                      </button>
+                    )}
+                  </div>
+
+                  {!sessionId && (
+                    <div className="empty-state progress-empty">
+                      <div className="empty-icon">↗</div>
+                      <h3>Your progress starts here</h3>
+                      <p>Analyze some code to create a learning session. Your analyses, exercises, and evaluation results will appear here.</p>
+                      <button
+                        className="secondary-button"
+                        onClick={() => setActiveTab("Analysis")}
+                      >
+                        Go to code analysis →
+                      </button>
+                    </div>
+                  )}
+
+                  {sessionId && progressLoading && (
+                    <div className="welcome-card progress-loading" role="status" aria-live="polite">
+                      <div className="welcome-icon">↻</div>
+                      <div>
+                        <h3>Loading your progress...</h3>
+                        <p>Retrieving your latest learning-session report.</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {sessionId && progressError && (
+                    <div className="error-message" role="alert">
+                      <strong>Unable to load progress</strong>
+                      <p>{progressError}</p>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={handleLoadProgress}
+                        disabled={progressLoading}
+                      >
+                        Try again
+                      </button>
+                    </div>
+                  )}
+
+                  {sessionId && progress && !progressLoading && (
+                    <>
+                      <div className="progress-summary-card">
+                        <div className="progress-summary-top">
+                          <span className="progress-kicker">SESSION OVERVIEW</span>
+                          <span className="progress-session-date">
+                            Started {new Date(progress.started_at).toLocaleString()}
+                          </span>
+                        </div>
+                        <p>{progress.summary}</p>
+                      </div>
+
+                      <div className="progress-grid">
+                        <div className="progress-card">
+                          <span>Code analyses</span>
+                          <strong>{progress.total_analyses}</strong>
+                        </div>
+                        <div className="progress-card">
+                          <span>Exercises generated</span>
+                          <strong>{progress.total_exercises_generated}</strong>
+                        </div>
+                        <div className="progress-card">
+                          <span>Exercises attempted</span>
+                          <strong>{progress.total_exercises_attempted}</strong>
+                        </div>
+                        <div className="progress-card">
+                          <span>Average score</span>
+                          <strong>{Number(progress.average_score).toFixed(1)}<small>%</small></strong>
+                        </div>
+                        <div className="progress-card">
+                          <span>Correct answers</span>
+                          <strong>{progress.correct_answers}</strong>
+                        </div>
+                      </div>
+
+                      <section className="progress-section" aria-labelledby="progress-performance-title">
+                        <div className="progress-section-heading">
+                          <h4 id="progress-performance-title">Practice performance</h4>
+                          <span>{progress.total_exercises_attempted} submitted</span>
+                        </div>
+                        {progress.total_exercises_attempted > 0 ? (
+                          <>
+                            <div className="progress-performance-row">
+                              <span>Average score</span>
+                              <strong>{Number(progress.average_score).toFixed(1)}%</strong>
+                            </div>
+                            <div className="progress-track" role="progressbar" aria-label="Average exercise score" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress.average_score)}>
+                              <span style={{ width: `${Math.max(0, Math.min(100, progress.average_score))}%` }} />
+                            </div>
+                            <p className="progress-supporting-text">{progress.correct_answers} of {progress.total_exercises_attempted} submitted answers marked correct.</p>
+                          </>
+                        ) : (
+                          <p className="progress-supporting-text">Submit a solution to one of your exercises to see your performance here.</p>
+                        )}
+                      </section>
+
+                      <section className="progress-section" aria-labelledby="progress-concepts-title">
+                        <div className="progress-section-heading">
+                          <h4 id="progress-concepts-title">Concepts to practise</h4>
+                          <span>{progress.concepts_to_practice.length} identified</span>
+                        </div>
+                        {progress.concepts_to_practice.length > 0 ? (
+                          <div className="progress-concept-list">
+                            {progress.concepts_to_practice.map((concept) => (
+                              <span className="progress-concept-chip" key={concept}>{concept}</span>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="progress-supporting-text">No specific concepts have been flagged yet. Keep practising to build a clearer picture.</p>
+                        )}
+                      </section>
+
+                      <section className="progress-section" aria-labelledby="progress-recommendations-title">
+                        <div className="progress-section-heading">
+                          <h4 id="progress-recommendations-title">Recommended next steps</h4>
+                        </div>
+                        <ul className="progress-recommendations">
+                          {progress.recommendations.map((recommendation, index) => (
+                            <li key={`${index}-${recommendation}`}>{recommendation}</li>
+                          ))}
+                        </ul>
+                      </section>
+
+                      <p className="progress-storage-note">Progress is stored in the active backend session. Restarting the backend currently clears session history.</p>
+                    </>
+                  )}
                 </div>
               )}
             </div>

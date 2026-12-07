@@ -1,10 +1,10 @@
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class CodeRequest(BaseModel):
-    language: str
-    code: str
+    language: str = Field(max_length=40)
+    code: str = Field(max_length=20_000)
     session_id: str | None = None
 
     @field_validator("language", "code")

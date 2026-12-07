@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: ai-coding-mentor
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_MAX_RETRIES
+        value: "0"
+      - key: GEMINI_REQUEST_TIMEOUT
+        value: "45"
+      - key: GEMINI_CALL_LIMIT_PER_MINUTE
+        value: "10"

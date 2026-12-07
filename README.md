@@ -1,272 +1,153 @@
-# AI Coding Mentor
+# CodeMentor AI
 
-An AI-powered programming assistant designed to help developers understand code, diagnose programming errors, improve code quality, and learn through guided explanations and practice.
+**Write code. Understand more.** CodeMentor AI is a programming learning workspace that explains code issues, creates focused practice exercises, and gives supportive feedback on a learner's solutions.
 
-## Overview
+[View the GitHub project](https://github.com/Wasay-3435/AI-Coding-Mentor)
 
-AI Coding Mentor aims to go beyond simply generating code or providing direct answers. It is designed to act as a programming mentor that helps users understand **why a problem occurs, how to approach solving it, and how to improve their programming skills**.
+## What it does
 
-The application combines a web-based interface, a FastAPI backend, and LangChain-powered language-model workflows to deliver structured and educational programming assistance.
+- Reviews Python, JavaScript, Java, and C++ code for syntax, runtime, and likely logic issues.
+- Explains why an issue matters and suggests a next step.
+- Generates practice exercises from the analysis and evaluates submitted answers.
+- Summarizes activity in a learning-session report.
+- Returns typed, structured responses from a FastAPI API powered by Gemini.
 
-## Problem Statement
+The app does not execute submitted code. Its analysis is based on the code provided.
 
-Programming learners frequently encounter errors that are difficult to understand or resolve independently. Traditional search-based solutions can provide fragmented explanations, while generic AI chat interfaces may produce inconsistent responses or solutions without sufficient educational context.
+## Technology
 
-AI Coding Mentor aims to address these challenges through structured code analysis, understandable explanations, actionable suggestions, and interactive learning support.
+| Area | Stack |
+| --- | --- |
+| Frontend | React 19, Vite 8, CSS |
+| API | Python, FastAPI, Pydantic |
+| Model integration | LangChain, Google Gemini API |
+| Hosting setup | Docker, Render Blueprint |
 
-## Key Features
+## Run locally
 
-### Implemented
+### Requirements
 
-- **Code analysis API:** Accepts source code and its programming language through a FastAPI endpoint.
-- **AI-powered diagnosis:** Uses a LangChain pipeline and a Google Gemini model to analyze submitted code.
-- **Structured AI responses:** Uses Pydantic models to organize summaries, detected issues, severity levels, explanations, and suggestions.
-- **Prompt engineering:** Incorporates role-based instructions, zero-shot instructions, few-shot examples, and a structured diagnostic process.
-- **Error handling:** Provides a controlled API response when the AI service is unavailable.
-- **Automated evaluation:** Evaluates AI responses against predefined programming-error cases.
-- **Unit testing:** Tests evaluation logic and JSON report generation using mocked responses.
+- Python 3.11 or newer
+- Node.js 22 or newer
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
 
-### Planned
+### 1. Configure the backend
 
-- Interactive web frontend and coding workspace.
-- Improved code debugging and suggested fixes.
-- Progressive hints that encourage independent problem-solving.
-- AI-powered code review.
-- Conversational AI mentor for follow-up questions.
-- AI-generated programming exercises.
-- More comprehensive evaluation datasets and historical reports.
-
-Features marked as planned will be implemented and verified during development.
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Programming language | Python |
-| Backend framework | FastAPI |
-| Request and response validation | Pydantic |
-| LLM orchestration | LangChain |
-| AI provider integration | Google Gemini via `langchain-google-genai` |
-| Configuration and environment variables | `python-dotenv` |
-| API documentation | FastAPI / OpenAPI / Swagger UI |
-| Testing | Python `unittest` and `unittest.mock` |
-| Evaluation reports | JSON |
-| Version control | Git and GitHub |
-
-## System Architecture
-
-The planned application follows a modular architecture:
-
-```text
-User
-  |
-  v
-Web Frontend
-  |
-  v
-FastAPI Backend
-  |
-  v
-API Route
-  |
-  v
-Validation (Pydantic)
-  |
-  v
-Application Service
-  |
-  v
-LangChain Prompt and Model
-  |
-  v
-Google Gemini
-  |
-  v
-Structured Analysis Response
-  |
-  v
-Frontend Results
-```
-
-The backend separates HTTP routing, application logic, prompt construction, AI integration, and data models to make the application easier to maintain, test, and extend.
-
-## Current API
-
-### Analyze Code
-
-**Endpoint:** `POST /api/v1/analyze-code`
-
-The endpoint accepts a programming language and source code, then returns a structured analysis.
-
-Example request:
-
-```json
-{
-  "language": "python",
-  "code": "print(x)"
-}
-```
-
-The structured response contains:
-
-- `summary`: A concise description of the analysis.
-- `issues`: Detected issues, including their type, severity, and explanation.
-- `suggestions`: Recommended next steps or improvements.
-
-The actual response depends on the submitted code and the model's analysis.
-
-## Project Structure
-
-```text
-AI-Coding-Mentor/
-├── backend/
-│   └── app/
-│       ├── api/
-│       │   └── routes/
-│       ├── chains/
-│       ├── models/
-│       ├── prompts/
-│       ├── services/
-│       ├── utils/
-│       └── main.py
-├── frontend/
-├── tests/
-│   └── evaluation/
-│       ├── code_analysis_cases.py
-│       ├── run_evaluation.py
-│       ├── test_evaluator.py
-│       ├── test_report.py
-│       └── reports/
-├── docs/
-│   ├── design/
-│   └── reports/
-├── .env.example
-├── .gitignore
-├── README.md
-└── requirements.txt
-```
-
-Some directories and features are reserved for ongoing development.
-
-## Getting Started
-
-### 1. Prerequisites
-
-- Python 3.11
-- Git
-- A Google Gemini API key with access to a supported model
-
-### 2. Clone the repository
-
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd AI-Coding-Mentor
-```
-
-Replace the placeholder URL with the actual repository URL.
-
-### 3. Create a virtual environment
-
-**Windows PowerShell:**
+From the project root:
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
-```
-
-### 4. Install dependencies
-
-```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-### 5. Configure environment variables
+Add your key to `.env`. Keep this file private; it is ignored by Git.
 
-Create a local `.env` file in the project root:
+### 2. Start FastAPI
 
-```env
-GEMINI_API_KEY=your_google_gemini_api_key
-```
+In the project root:
 
-Replace the placeholder with your own key. Never commit the `.env` file or expose API keys in source code, screenshots, or public repositories.
-
-### 6. Start the backend
-
-From the project root, run:
-
-```bash
+```powershell
 uvicorn backend.app.main:app --reload
 ```
 
-The local API should be available at:
+The API is at `http://127.0.0.1:8000`, the health check is at `/health`, and the interactive API docs are at `/docs`.
 
-- API root: `http://127.0.0.1:8000`
-- Interactive API documentation: `http://127.0.0.1:8000/docs`
+### 3. Start the frontend
 
-### 7. Run the unit tests
+In a second terminal:
 
-Run the evaluation and reporting tests without making live Gemini requests:
-
-```bash
-python -m unittest tests.evaluation.test_evaluator tests.evaluation.test_report -v
+```powershell
+cd frontend
+npm ci
+npm run dev
 ```
 
-### 8. Run the live evaluation
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). Vite proxies `/api` and `/health` to FastAPI. For a separately hosted API, set `VITE_API_BASE_URL` to its API root, ending in `/api/v1`.
 
-When the Gemini API is available and quota permits:
+## Gemini response time
 
-```bash
-python -m tests.evaluation.run_evaluation
+The app defaults to `gemini-3.5-flash-lite`, a fast, cost-efficient option. It shortens the code-analysis prompt, bounds generated response sizes, records model-call duration in backend logs, and defaults to no automatic retries so quota errors return promptly. The browser shows an elapsed timer while analysis is running.
+
+Model and request settings are in `.env`:
+
+```env
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MAX_RETRIES=0
+GEMINI_REQUEST_TIMEOUT=45
+GEMINI_CALL_LIMIT_PER_MINUTE=10
 ```
 
-The evaluation runner saves its latest JSON report under `tests/evaluation/reports/`.
+Set `GEMINI_MODEL=gemini-3.8-flash` if you prefer the stronger reasoning model and accept the additional latency. Set retries to `1` if you prefer a retry for transient provider errors. Model speed and free-tier capacity vary, so these changes reduce avoidable work but cannot guarantee a fixed response time. Google describes Flash-Lite as its fastest, most cost-effective Gemini 3.5 model; free access still has model and usage limits. [Model list](https://ai.google.dev/gemini-api/docs/models), [Gemini API pricing and free-tier details](https://ai.google.dev/gemini-api/docs/pricing).
 
-## Evaluation Methodology
+## Deploy on Render
 
-The evaluation suite currently includes examples covering:
+The root `Dockerfile` builds the React app and serves it with FastAPI from one HTTPS web service. `render.yaml` configures the service and its health check.
 
-1. Undefined variables.
-2. List index errors.
-3. Division by zero.
-4. Syntax errors.
-5. Potential logical errors.
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint** and connect this repository.
+3. When prompted, enter `GEMINI_API_KEY` in Render's environment setup. Do not put the key in `render.yaml` or the frontend.
+4. Deploy the Blueprint. Render provides a public `onrender.com` URL for the app; the API is served on the same origin.
+5. Open `/health` to confirm the service is responding and `/docs` to inspect the API.
 
-The evaluator checks issue classification, expected keywords, explanations, and suggestions. Unit tests use mock responses to verify the evaluation logic independently of the AI provider.
+The free Render plan is suitable for a public demo, but it spins down after 15 minutes without traffic and can take about a minute to wake. The app's learning sessions currently live in server memory, so a restart or spin-down clears them. For broader public use, add persistent storage and user-level request limits so visitors share neither one temporary session store nor an unbounded Gemini quota. [Render free-service behavior](https://render.com/docs/free), [Render Blueprint configuration](https://render.com/docs/blueprint-spec).
 
-The current dataset is small, and keyword matching is a heuristic rather than proof of semantic correctness. Live evaluation results must distinguish completed cases from skipped cases caused by API quota or availability errors.
+If the Blueprint already exists and you later add a new secret variable, enter it manually in the Render Dashboard; Render only prompts for `sync: false` secrets during initial Blueprint creation.
 
-## Documentation
+The default single-process demo permits 10 Gemini requests per minute for all visitors. This guard is configurable with `GEMINI_CALL_LIMIT_PER_MINUTE`; setting it to `0` disables it. The limit uses in-memory state, while all visitors share the server-side Gemini key and provider quota. Larger or scaled deployments need a shared rate limiter and user authentication.
 
-- `docs/design/`: UI/UX designs, wireframes, prototypes, and interface decisions.
-- `docs/reports/`: Project report, architecture documentation, methodology, testing, and discussion of results.
-- `tests/evaluation/reports/`: Machine-generated JSON evaluation results.
+For a frontend hosted on a different domain, set `VITE_API_BASE_URL` to the backend API root and add the frontend origin to `CORS_ORIGINS` on the backend.
 
-## Development Status
+## API
 
-The project is under active development. The backend code-analysis pipeline, structured response models, error handling, evaluation runner, and initial automated tests have been implemented. The frontend and additional mentoring features remain part of the development roadmap.
+All API routes use the `/api/v1` prefix.
 
-## Security
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `POST` | `/analyze-code` | Analyze a code sample |
+| `POST` | `/generate-exercises` | Generate exercises from an analysis |
+| `POST` | `/evaluate-exercise` | Evaluate a learner's answer |
+| `POST` | `/sessions` | Create an in-memory learning session |
+| `GET` | `/sessions/{session_id}/report` | Read its progress report |
 
-- Keep API credentials in local environment variables.
-- Do not commit `.env` or other files containing secrets.
-- Use `.env.example` only for placeholder configuration.
-- Review generated AI suggestions before applying them to important code.
+The service health endpoint is `GET /health`.
 
+## Project layout
 
-## Team
+```text
+backend/app/        FastAPI routes, models, Gemini chains, services
+frontend/src/       React workspace and API client
+tests/              API, service, and evaluation test suites
+Dockerfile          Multi-stage production image
+render.yaml         Render Blueprint
+```
 
-| Team Member | Responsibilities |
-|---|---|
+## Development checks
 
-| **Syed Wasia Ali Shah** | AI integration, backend development, LangChain pipelines, and API implementation.
-| **Eszter Kun** | Frontend development and implementation of the user interface. |
-| **Alexandra** | UI/UX design, wireframes, user flows, and visual design. |
-| **Salahuddin** | Code review, workflow design, and coordination of the application's development process. |
- |
+Run the Python unit tests with:
 
+```powershell
+python -m unittest discover -s tests -v
+```
 
+Build the frontend with:
+
+```powershell
+cd frontend
+npm run build
+```
+
+## Contributors
+
+| Contributor | Focus |
+| --- | --- |
+| Syed Wasia Ali Shah | AI integration, backend development, LangChain pipelines, and API |
+| Eszter Kun | Frontend development |
+| Alexandra | UI/UX design and user flows |
+| Salahuddin | Code review, workflow design, and coordination |
 
 ## License
 
-This project is licensed under the MIT License.
+MIT. See [LICENSE](LICENSE).

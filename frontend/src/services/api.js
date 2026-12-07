@@ -1,5 +1,7 @@
 
-const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "/api/v1"
+).replace(/\/+$/, "");
 
 async function request(endpoint, options = {}) {
   let response;
@@ -14,7 +16,7 @@ async function request(endpoint, options = {}) {
     });
   } catch {
     throw new Error(
-      "Cannot connect to the backend. Make sure FastAPI is running at http://127.0.0.1:8000."
+      "Cannot connect to the AI Coding Mentor API. Check that the backend is online and try again."
     );
   }
 
@@ -33,6 +35,17 @@ async function request(endpoint, options = {}) {
   }
 
   return data;
+}
+
+export async function checkBackendHealth() {
+  const apiOrigin = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
+  const response = await fetch(`${apiOrigin}/health`);
+
+  if (!response.ok) {
+    throw new Error("The backend health check failed.");
+  }
+
+  return response.json();
 }
 
 export function createSession() {

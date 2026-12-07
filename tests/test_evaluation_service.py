@@ -27,6 +27,37 @@ class TestEvaluateExercise(unittest.TestCase):
         )
 
     @patch("backend.app.services.evaluation_service.evaluation_chain")
+    def test_correct_solution_with_optional_improvement(self, mock_chain):
+        expected = ExerciseEvaluationResponse(
+            is_correct=True,
+            score=100,
+            feedback=(
+                "The solution meets all stated requirements. "
+                "Handling non-numeric values could be an optional improvement."
+            ),
+            explanation=(
+                "The solution handles empty input and correctly "
+                "calculates the average of numeric values."
+            ),
+            hint="Consider documenting the expected input type.",
+            strengths=[
+                "Handles an empty collection",
+                "Correctly calculates the average",
+            ],
+            improvements=[
+                "Optionally validate non-numeric input",
+            ],
+        )
+        mock_chain.invoke.return_value = expected
+
+        result = evaluate_exercise(self.request)
+
+        self.assertTrue(result.is_correct)
+        self.assertGreaterEqual(result.score, 90)
+        self.assertEqual(result, expected)
+
+
+    @patch("backend.app.services.evaluation_service.evaluation_chain")
     def test_successful_evaluation(self, mock_chain):
         expected = ExerciseEvaluationResponse(
             is_correct=True,

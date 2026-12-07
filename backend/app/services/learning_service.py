@@ -1,4 +1,4 @@
-
+import time
 import logging
 
 from langchain_core.exceptions import OutputParserException
@@ -20,6 +20,8 @@ def generate_exercises(
     request: ExerciseGenerationRequest,
 ) -> ExerciseGenerationResponse:
     try:
+        start_time = time.perf_counter()
+
         result = exercise_chain.invoke(
             {
                 "language": request.language,
@@ -27,6 +29,13 @@ def generate_exercises(
                 "count": request.count,
                 "analysis": request.analysis.model_dump_json(),
             }
+        )
+
+        elapsed = time.perf_counter() - start_time
+
+        logger.info(
+            "Exercise generation Gemini call took %.2f seconds",
+            elapsed,
         )
 
         if len(result.exercises) != request.count:

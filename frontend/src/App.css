@@ -1,4 +1,3 @@
-
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap");
 
 :root {
@@ -224,7 +223,7 @@ input:focus-visible {
 }
 
 .page-heading h1 {
-  margin: 10px 0;
+  margin: 10px 0 10px;
   color: var(--text);
   font-size: clamp(30px, 3vw, 42px);
   line-height: 1.16;
@@ -709,8 +708,6 @@ input:focus-visible {
   font-size: 17px;
 }
 
-/* Analysis results */
-
 .analysis-results {
   display: flex;
   flex-direction: column;
@@ -812,8 +809,6 @@ input:focus-visible {
 .suggestion-list li + li {
   margin-top: 5px;
 }
-
-/* Exercise generation */
 
 .exercises-view {
   display: flex;
@@ -1089,8 +1084,26 @@ input:focus-visible {
   padding-left: 21px;
 }
 
-/* Progress and report views */
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 25px 2px 6px;
+  color: #7d879f;
+  font: 10px var(--mono);
+  letter-spacing: 0.45px;
+}
 
+.footer-separator {
+  padding: 0 7px;
+  color: #505a72;
+}
+
+.footer-heart {
+  color: #b49cff;
+}
+
+/* Progress/report view and common content helpers */
 .progress-view,
 .report-content {
   display: flex;
@@ -1135,8 +1148,6 @@ input:focus-visible {
   font-size: 13px;
   line-height: 1.65;
 }
-
-/* Responsive layouts */
 
 @media (min-width: 1500px) {
   .workspace {
@@ -1265,9 +1276,7 @@ input:focus-visible {
     min-height: 310px;
     grid-template-columns: 38px minmax(0, 1fr);
     padding: 15px 0;
-    background:
-      linear-gradient(90deg, transparent 37px, #2a3040 38px, transparent 39px),
-      #0e111a;
+    background: linear-gradient(90deg, transparent 37px, #2a3040 38px, transparent 39px), #0e111a;
   }
 
   .line-numbers {
@@ -1432,6 +1441,38 @@ input:focus-visible {
   }
 }
 
+.status-dot.status-checking {
+  background: var(--orange);
+  box-shadow: 0 0 12px rgba(251, 191, 114, 0.3);
+}
+
+.status-dot.status-offline {
+  background: var(--red);
+  box-shadow: 0 0 12px rgba(251, 113, 133, 0.28);
+}
+
+.analysis-loading .welcome-icon {
+  animation: mentor-pulse 1.8s ease-in-out infinite;
+}
+
+.analysis-elapsed {
+  display: inline-flex;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.1);
+  color: #c9bcff;
+  font: 11px var(--mono);
+}
+
+@keyframes mentor-pulse {
+  50% {
+    box-shadow: 0 0 22px rgba(139, 92, 246, 0.3);
+    transform: translateY(-1px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1440,5 +1481,242 @@ input:focus-visible {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Progress dashboard */
+.progress-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.progress-heading h3 {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.progress-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.progress-refresh {
+  flex: 0 0 auto;
+}
+
+.progress-empty {
+  min-height: 270px;
+}
+
+.progress-loading {
+  margin-top: 4px;
+}
+
+.progress-summary-card {
+  padding: 16px 17px;
+  border: 1px solid #3a315a;
+  border-radius: 11px;
+  background: linear-gradient(125deg, rgba(45, 35, 72, 0.48), rgba(24, 24, 38, 0.68));
+}
+
+.progress-summary-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.progress-kicker {
+  color: #c5b8ff;
+  font: 10px var(--mono);
+  letter-spacing: 1px;
+}
+
+.progress-session-date {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.progress-summary-card p {
+  margin: 0;
+  color: #d5d9e9;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.progress-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.progress-card strong small {
+  margin-left: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.progress-section {
+  padding: 15px 16px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: rgba(17, 21, 32, 0.72);
+}
+
+.progress-section-heading,
+.progress-performance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress-section-heading {
+  margin-bottom: 12px;
+}
+
+.progress-section-heading h4 {
+  margin: 0;
+  color: #e9ecfa;
+  font-size: 14px;
+}
+
+.progress-section-heading span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.progress-performance-row {
+  margin-bottom: 8px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.progress-performance-row strong {
+  color: #d8ccff;
+  font: 700 12px var(--mono);
+}
+
+.progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #292d3b;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8b5cf6, #64d6a3);
+  transition: width 220ms ease;
+}
+
+.progress-supporting-text {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.progress-concept-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.progress-concept-chip {
+  padding: 6px 10px;
+  border: 1px solid rgba(251, 191, 114, 0.28);
+  border-radius: 99px;
+  background: rgba(120, 76, 25, 0.15);
+  color: #f2c98f;
+  font-size: 12px;
+}
+
+.progress-recommendations {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding-left: 20px;
+  color: #bfc8dc;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.progress-storage-note {
+  margin: 0;
+  color: #7f899f;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.project-link {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: rgba(21, 26, 39, 0.8);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+
+.project-link:hover {
+  border-color: #7866c6;
+  background: rgba(75, 58, 126, 0.28);
+  color: #f3efff;
+}
+
+.project-link svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 650px) {
+  .project-link {
+    width: 38px;
+    min-height: 38px;
+    padding: 0;
+  }
+
+  .project-link span {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .progress-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .progress-refresh {
+    width: 100%;
+  }
+
+  .progress-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .progress-card {
+    padding: 13px;
+  }
+
+  .progress-card strong {
+    font-size: 22px;
   }
 }

@@ -1,4 +1,5 @@
 
+import time
 import logging
 
 from pydantic import ValidationError
@@ -13,6 +14,7 @@ from langchain_google_genai.chat_models import (
     ServerError,
 )
 
+from backend.app.ai_config import GEMINI_MODEL
 from backend.app.models.code import CodeRequest
 from backend.app.chains.code_analysis_chain import code_analysis_chain
 from backend.app.utils.exceptions import AIServiceError, AIResponseError
@@ -23,12 +25,19 @@ logger = logging.getLogger(__name__)
 
 def analyze_code(request: CodeRequest):
     try:
-        return code_analysis_chain.invoke(
+        started_at = time.perf_counter()
+        result = code_analysis_chain.invoke(
             {
                 "language": request.language,
                 "code": request.code,
             }
         )
+        logger.info(
+            "Gemini code analysis completed in %.2f seconds (model=%s)",
+            time.perf_counter() - started_at,
+            GEMINI_MODEL,
+        )
+        return result
 
     except (ValidationError, OutputParserException) as exc:
         logger.warning(

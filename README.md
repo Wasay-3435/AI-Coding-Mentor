@@ -2,7 +2,7 @@
 
 **Write code. Understand more.** CodeMentor AI is a programming learning workspace that explains code issues, creates focused practice exercises, and gives supportive feedback on a learner's solutions.
 
-[View the GitHub project](https://github.com/Wasay-3435/AI-Coding-Mentor)
+[Open the live application](https://ai-coding-mentor-3fzs.onrender.com) · [View the GitHub project](https://github.com/Wasay-3435/AI-Coding-Mentor)
 
 ## What it does
 
